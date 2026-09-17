@@ -2,6 +2,7 @@ import SwiftUI
 
 struct GameCardView: View {
     let game: Game
+    let onPlay: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -17,7 +18,7 @@ struct GameCardView: View {
             Text(game.title)
                 .font(.title2.weight(.semibold))
 
-            NavigationLink(value: game) {
+            Button(action: onPlay) {
                 Text("PLAY")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
@@ -36,7 +37,7 @@ struct GameCardView: View {
 
 #Preview {
     NavigationStack {
-        GameCardView(game: .placeholder)
+        GameCardView(game: .placeholder, onPlay: {})
             .padding()
     }
 }

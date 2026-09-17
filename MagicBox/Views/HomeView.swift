@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct HomeView: View {
+    @State private var activeGame: Game?
+
     private let games = [Game.placeholder]
 
     var body: some View {
@@ -8,19 +10,26 @@ struct HomeView: View {
             ScrollView {
                 LazyVStack(spacing: 16) {
                     ForEach(games) { game in
-                        GameCardView(game: game)
+                        GameCardView(game: game) {
+                            activeGame = game
+                        }
                     }
                 }
                 .padding()
             }
             .navigationTitle("MagicBox")
-            .navigationDestination(for: Game.self) { game in
-                GamePlaceholderView(game: game)
+        }
+        .fullScreenCover(item: $activeGame) { game in
+            NavigationStack {
+                GameWebViewContainer(game: game)
             }
+            .interactiveDismissDisabled()
         }
     }
 }
 
 #Preview {
     HomeView()
+        .environment(AppAttestService())
+        .environment(SessionService())
 }
