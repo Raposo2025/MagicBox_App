@@ -3,6 +3,8 @@ import Foundation
 enum APIConfiguration {
     static let baseURL = URL(string: "https://magicbox-api-f6apahayg7e8hegp.centralus-01.azurewebsites.net")!
     static let sessionCookieName = "ihex_session"
+    static let useDevelopmentGame = true
+    static let iHexDevelopmentURL = URL(string: "https://icy-island-0ab706010.3.azurestaticapps.net")!
 
     private struct PublicConfigResponse: Decodable {
         struct Games: Decodable {
@@ -20,6 +22,11 @@ enum APIConfiguration {
 
     static func resolvedGameURL(gameId: String) async -> URL {
         let fallbackURL = gameURL(gameId: gameId)
+
+        if useDevelopmentGame,
+           gameId.caseInsensitiveCompare("iHex") == .orderedSame {
+            return iHexDevelopmentURL
+        }
 
         guard gameId.caseInsensitiveCompare("iHex") == .orderedSame,
               let configURL = URL(string: "/api/config", relativeTo: baseURL)?.absoluteURL else {
