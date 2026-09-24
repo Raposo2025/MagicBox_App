@@ -3,7 +3,7 @@ import SwiftUI
 private enum GameLoadState: Equatable {
     case preparing
     case loading
-    case ready
+    case ready(URL)
     case failed(String)
 }
 
@@ -23,9 +23,9 @@ struct GameWebViewContainer: View {
                 ProgressView("Preparing session…")
             case .loading:
                 ProgressView("Loading game…")
-            case .ready:
+            case .ready(let gameURL):
                 GameWebView(
-                    url: APIConfiguration.gameURL(gameId: game.id),
+                    url: gameURL,
                     hubGameId: game.hubGameId,
                     motionService: motionService,
                     shouldLoad: true,
@@ -87,7 +87,9 @@ struct GameWebViewContainer: View {
 
         do {
             try await sessionService.bootstrapWebViewSession()
-            loadState = .ready
+            loadState = .loading
+            let gameURL = await APIConfiguration.resolvedGameURL(gameId: game.id)
+            loadState = .ready(gameURL)
         } catch {
             loadState = .failed("Game failed to load: \(safeErrorMessage(from: error))")
         }
