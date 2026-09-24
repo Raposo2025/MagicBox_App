@@ -112,7 +112,7 @@ final class SessionService {
             AppAttestTraceLog.logError(error, context: "SESSION ERROR")
 
             if !didAttemptKeyRecovery,
-               AppAttestTraceLog.isRecoverableDeviceCheckError(error),
+               shouldRecoverAppAttestKey(after: error),
                let appAttestRecovery {
                 didAttemptKeyRecovery = true
                 AppAttestTraceLog.log("APP_ATTEST KEY RECOVERY ATTEMPT")
@@ -250,6 +250,21 @@ final class SessionService {
         } else {
             AppAttestTraceLog.log("Session cookie stored name=\(cookieInfo.name) expiresAt=session serverExpiresIn=\(expiresIn)s")
         }
+    }
+
+    private func shouldRecoverAppAttestKey(after error: Error) -> Bool {
+        if AppAttestTraceLog.isRecoverableDeviceCheckError(error) {
+            return true
+        }
+
+        if case let MagicBoxAPIError.httpStatus(status, code, _) = error,
+           status == 401,
+           code == "INVALID_ASSERTION" {
+            AppAttestTraceLog.log("APP_ATTEST KEY RECOVERY TRIGGER reason=INVALID_ASSERTION")
+            return true
+        }
+
+        return false
     }
 
     private func usefulErrorMessage(from error: Error) -> String {
