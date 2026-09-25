@@ -6,14 +6,12 @@ struct GameCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.quaternary)
+            Image("iHexCard")
+                .resizable()
+                .scaledToFill()
                 .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay {
-                    Image(systemName: "gamecontroller.fill")
-                        .font(.system(size: 44))
-                        .foregroundStyle(.secondary)
-                }
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
             Text(game.title)
                 .font(.title2.weight(.semibold))
