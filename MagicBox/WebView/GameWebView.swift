@@ -104,6 +104,7 @@ struct GameWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            motionService.detachWebView(webView)
             onError(error.localizedDescription)
         }
     }
