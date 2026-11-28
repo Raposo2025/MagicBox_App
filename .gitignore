@@ -1,22 +1,3 @@
-# Xcode
-build/
-DerivedData/
-*.xcuserstate
-*.xccheckout
-xcuserdata/
-*.moved-aside
-*.hmap
-*.ipa
-*.dSYM.zip
-*.dSYM
-
-# Swift Package Manager
-.build/
-.swiftpm/
-
-# macOS
+/build/
+/cmake-build-*/
 .DS_Store
-
-# App packaging
-*.app
-*.xcarchive
