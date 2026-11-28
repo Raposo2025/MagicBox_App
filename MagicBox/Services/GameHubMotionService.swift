@@ -20,16 +20,9 @@ final class GameHubMotionService {
         let beta: Double
 
         static func smoothed(from previous: Tilt, to next: Tilt, elapsed: TimeInterval) -> Tilt {
-            // Exponential filtering is independent of sensor update frequency.
-            let alpha = 1 - exp(-max(0, elapsed) / 0.045)
-            func interpolate(_ a: Double, _ b: Double) -> Double {
-                let delta = (b - a).truncatingRemainder(dividingBy: 360)
-                let shortest = delta > 180 ? delta - 360 : (delta < -180 ? delta + 360 : delta)
-                let value = (a + alpha * shortest).truncatingRemainder(dividingBy: 360)
-                return value > 180 ? value - 360 : (value < -180 ? value + 360 : value)
-            }
-            return Tilt(gamma: interpolate(previous.gamma, next.gamma),
-                        beta: interpolate(previous.beta, next.beta))
+            let result = MBSmoothTilt(MBTilt(gamma: previous.gamma, beta: previous.beta),
+                                      MBTilt(gamma: next.gamma, beta: next.beta), elapsed)
+            return Tilt(gamma: result.gamma, beta: result.beta)
         }
     }
 
