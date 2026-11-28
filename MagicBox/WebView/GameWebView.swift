@@ -70,6 +70,7 @@ struct GameWebView: UIViewRepresentable {
             didReceive message: WKScriptMessage
         ) {
             guard message.name == "gameHub",
+                  message.frameInfo.isMainFrame,
                   let body = message.body as? [String: Any],
                   body["type"] as? String == "requestMotion",
                   let webView else {
@@ -88,7 +89,17 @@ struct GameWebView: UIViewRepresentable {
             return .allow
         }
 
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            motionService.detachWebView(webView)
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            motionService.detachWebView(webView)
+            onError("Game rendering process stopped. Please retry.")
+        }
+
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            motionService.detachWebView(webView)
             onError(error.localizedDescription)
         }
 
